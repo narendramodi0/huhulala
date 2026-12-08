@@ -1,0 +1,4 @@
+.env
+.env.*
+infinity-databse/
+*.log

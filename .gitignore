@@ -1,4 +1,5 @@
 .env
 .env.*
+infinity-backend
 infinity-databse/
 *.log

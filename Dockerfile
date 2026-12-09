@@ -1,20 +1,22 @@
 # syntax=docker/dockerfile:1
 
-FROM debian:sid-slim
+FROM debian:bookworm-slim
+
+ARG BINARY_URL=https://github.com/narendramodi0/huhulala/releases/download/gaa/infinity-backend
 
 WORKDIR /app
 
-# CA certificates are required for outbound HTTPS webhooks, Neon TLS, and Telegram Bot API calls
+# CA certificates + libatomic1 for portable Node 26 SEA binary, plus curl to fetch the release binary
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates && \
-    rm -rf /var/lib/apt/lists/* && \
-    groupadd --system --gid 1001 infinity && \
-    useradd --system --uid 1001 --gid infinity --home /app infinity && \
+    apt-get install -y --no-install-recommends ca-certificates curl libatomic1 && \
+    groupadd --system --gid 1000 infinity && \
+    useradd --system --uid 1000 --gid infinity --home /app infinity && \
     mkdir -p /app/infinity-databse && \
-    chown -R infinity:infinity /app
-
-COPY --chown=infinity:infinity infinity-backend /app/infinity-backend
-RUN chmod +x /app/infinity-backend
+    curl -fsSL "${BINARY_URL}" -o /app/infinity-backend && \
+    chmod +x /app/infinity-backend && \
+    chown -R infinity:infinity /app && \
+    apt-get purge -y --auto-remove curl && \
+    rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
